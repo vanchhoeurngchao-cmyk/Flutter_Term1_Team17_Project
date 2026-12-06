@@ -13,11 +13,7 @@ class Budgetservice {
     return DateTime.now().microsecondsSinceEpoch.toString();
   }
 
-  BudgetPlan createPlan(
-    String name,
-    PlanPeriod period,
-    DateTime startDate,
-  ) {
+  BudgetPlan createPlan(String name, PlanPeriod period, DateTime startDate) {
     if (currentPlan != null) {
       throw Exception(
         "You already have an active plan. New plan can't be create!",
@@ -34,23 +30,33 @@ class Budgetservice {
     return newPlan;
   }
 
-  Category addCategory(String id, String name) {
+  Category addCategory(String name, double plannedAmount) {
     for (var c in categories) {
       if (c.name.toLowerCase() == name.toLowerCase()) {
         throw Exception("This Category already exists!");
       }
     }
 
-    Category newCategory = Category(id: id, name: name);
+    Category newCategory = Category(id: _idGenerator(), name: name);
     categories.add(newCategory);
+
+    if (currentPlan != null && plannedAmount > 0) {
+      PlannedExpense newPlan = PlannedExpense(
+        id: _idGenerator(),
+        amount: plannedAmount,
+        category: newCategory,
+      );
+      currentPlan!.addPlan(newPlan);
+    }
+
     return newCategory;
   }
 
   IncomeRecord addIncome(
-    String id,
     double amount,
     String source,
     DateTime date,
+    String noted,
   ) {
     if (currentPlan == null) {
       throw Exception("No Active plan! Please create Plan first.");
@@ -60,59 +66,28 @@ class Budgetservice {
       throw Exception("The amount must be greater than 0!");
     }
 
+    if (date.isBefore(currentPlan!.startDate) ||
+        date.isAfter(currentPlan!.endDate)) {
+      throw Exception("Income date must stay between the plan period");
+    }
+
     IncomeRecord newIncome = IncomeRecord(
-      id: id,
+      id: _idGenerator(),
       amount: amount,
       source: source,
       date: date,
+      noted: noted,
     );
 
     currentPlan!.addIncome(newIncome);
     return newIncome;
   }
 
-  PlannedExpense addPlan(
-    String id,
-    double amount,
-    DateTime date,
-    Category category,
-  ) {
-    if (currentPlan == null) {
-      throw Exception("No Active plan! Please create Plan first.");
-    }
-
-    if (amount <= 0) {
-      throw Exception("The amount must be greater than 0!");
-    }
-
-    bool categoryExists = false;
-    for (var c in categories) {
-      if (c.id == category.id) {
-        categoryExists = true;
-        break;
-      }
-    }
-
-    if (!categoryExists) {
-      throw Exception("This Category doesn't exists");
-    }
-
-    PlannedExpense plan = PlannedExpense(
-      id: id,
-      amount: amount,
-      date: date,
-      category: category,
-    );
-
-    currentPlan!.addPlan(plan);
-    return plan;
-  }
-
   ActualExpense addExpense(
-    String id,
     double amount,
     DateTime date,
     Category category,
+    String noted,
   ) {
     if (currentPlan == null) {
       throw Exception("No Active plan! Please create Plan first.");
@@ -140,10 +115,11 @@ class Budgetservice {
     }
 
     ActualExpense expense = ActualExpense(
-      id: id,
+      id: _idGenerator(),
       amount: amount,
       date: date,
       category: category,
+      noted: noted,
     );
 
     currentPlan!.addExpense(expense);

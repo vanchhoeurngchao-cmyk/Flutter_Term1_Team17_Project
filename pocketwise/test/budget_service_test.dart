@@ -32,7 +32,7 @@ void main() {
     budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
 
     expect(
-      () => budgetService.addIncome('I1', -50.0, 'Allowance', DateTime(2024, 5, 2)), 
+      () => budgetService.addIncome(-50.0, 'Allowance', DateTime(2024, 5, 2), 'Test Note'), 
       throwsException
     );
   });
@@ -40,10 +40,10 @@ void main() {
   test('allows expense exactly on the plan start date', () {
     final budgetService = Budgetservice();
     
-    final food = budgetService.addCategory('C1', 'Food');
+    final food = budgetService.addCategory('Food', 100.0);
     budgetService.createPlan('Plan 1', PlanPeriod.weekly, DateTime(2024, 5, 1));
 
-    budgetService.addExpense('E1', 20.0, DateTime(2024, 5, 1), food);
+    budgetService.addExpense(20.0, DateTime(2024, 5, 1), food, 'Lunch');
 
     expect(budgetService.currentPlan!.expenses.first.amount, 20.0);
   });
@@ -51,11 +51,11 @@ void main() {
   test('rejects expense outside the plan period', () {
     final budgetService = Budgetservice();
     
-    final food = budgetService.addCategory('C1', 'Food');
+    final food = budgetService.addCategory('Food', 100.0);
     budgetService.createPlan('Plan 1', PlanPeriod.weekly, DateTime(2024, 5, 10));
 
     expect(
-      () => budgetService.addExpense('E1', 15.0, DateTime(2024, 5, 5), food), 
+      () => budgetService.addExpense(15.0, DateTime(2024, 5, 5), food, 'Snack'), 
       throwsException
     );
   });
@@ -63,15 +63,15 @@ void main() {
   test('detects an overspent category', () {
     final budgetService = Budgetservice();
     
-    final food = budgetService.addCategory('C1', 'Food');
+    final food = budgetService.addCategory('Food', 100.0);
+    
     budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
-
-    budgetService.addPlan('P1', 100.0, DateTime(2024, 5, 1), food);
-    budgetService.addExpense('E1', 50.0, DateTime(2024, 5, 2), food);
+    
+    budgetService.addExpense(50.0, DateTime(2024, 5, 2), food, 'Lunch');
     
     expect(budgetService.isCategoryOverSpent(food), false);
 
-    budgetService.addExpense('E2', 60.0, DateTime(2024, 5, 3), food);
+    budgetService.addExpense(60.0, DateTime(2024, 5, 3), food, 'Dinner');
     
     expect(budgetService.isCategoryOverSpent(food), true);
   });
@@ -79,8 +79,8 @@ void main() {
   test('rejects a duplicate category name', () {
     final budgetService = Budgetservice();
     
-    budgetService.addCategory('C1', 'Food');
+    budgetService.addCategory('Food', 100.0);
     
-    expect(() => budgetService.addCategory('C2', 'food'), throwsException);
+    expect(() => budgetService.addCategory('food', 50.0), throwsException);
   });
 }

@@ -8,6 +8,13 @@ class IncomeRecord implements Transaction {
   final String source;
   @override
   final DateTime date;
+  final String noted;
 
-  IncomeRecord({required this.id, required this.amount, required this.source, required this.date});
+  IncomeRecord({
+    required this.id,
+    required this.amount,
+    required this.source,
+    required this.date,
+    required this.noted,
+  });
 }
