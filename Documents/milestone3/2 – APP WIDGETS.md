@@ -84,12 +84,6 @@ AccountScreen
         │       ├── Icon
         │       ├── Text (Currency)
         │       └── Row (Text USD($), Icon Arrow)
-        ├── Container (Settings Item)
-        │   └── Row
-        │       ├── Icon
-        │       ├── Text (Notifications)
-        │       └── Text (OFF)
-        └── ElevatedButton (Log Out)
 ```
 
 ### IV. PlanListScreen

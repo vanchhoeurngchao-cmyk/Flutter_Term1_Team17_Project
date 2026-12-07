@@ -7,17 +7,16 @@ import '../model/budget_plan.dart';
 
 class Budgetservice {
   BudgetPlan? currentPlan;
-
+  List<BudgetPlan> archivedPlans = [];
   List<Category> categories = [];
+
   String _idGenerator() {
     return DateTime.now().microsecondsSinceEpoch.toString();
   }
 
   BudgetPlan createPlan(String name, PlanPeriod period, DateTime startDate) {
     if (currentPlan != null) {
-      throw Exception(
-        "You already have an active plan. New plan can't be create!",
-      );
+      archivedPlans.add(currentPlan!); 
     }
 
     BudgetPlan newPlan = BudgetPlan(

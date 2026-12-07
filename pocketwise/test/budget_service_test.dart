@@ -15,15 +15,18 @@ void main() {
     expect(budgetService.currentPlan!.name, 'Semester Plan');
   });
 
-  test('rejects a second active plan', () {
+  test('archives the old plan when a new one is created', () {
     final budgetService = Budgetservice();
 
     budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
+    budgetService.createPlan('Plan 2', PlanPeriod.weekly, DateTime(2024, 6, 1));
 
-    expect(
-      () => budgetService.createPlan('Plan 2', PlanPeriod.weekly, DateTime(2024, 6, 1)), 
-      throwsException
-    );
+    // The old plan should be in the archive
+    expect(budgetService.archivedPlans.length, 1);
+    expect(budgetService.archivedPlans.first.name, 'Plan 1');
+    
+    // The new plan should be active
+    expect(budgetService.currentPlan!.name, 'Plan 2');
   });
 
   test('rejects invalid income amounts', () {
