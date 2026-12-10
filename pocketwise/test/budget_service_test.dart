@@ -4,86 +4,248 @@ import 'package:pocketwise/service/budget_service.dart';
 
 void main() {
   test('creates a budget plan', () {
-    final budgetService = Budgetservice();
+    final service = Budgetservice();
 
-    budgetService.createPlan(
-      'Semester Plan', 
-      PlanPeriod.weekly, 
-      DateTime(2024, 5, 1)
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
     );
 
-    expect(budgetService.currentPlan!.name, 'Semester Plan');
+    service.setCategoryLimit('Groceries', 25);
+
+    expect(service.currentPlan!.name, 'Student');
+    expect(service.currentPlan!.income, 35);
+    expect(service.currentPlan!.categoryLimits['Groceries'], 25);
   });
 
-  test('archives the old plan when a new one is created', () {
-    final budgetService = Budgetservice();
 
-    budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
-    budgetService.createPlan('Plan 2', PlanPeriod.weekly, DateTime(2024, 6, 1));
 
-    // The old plan should be in the archive
-    expect(budgetService.archivedPlans.length, 1);
-    expect(budgetService.archivedPlans.first.name, 'Plan 1');
-    
-    // The new plan should be active
-    expect(budgetService.currentPlan!.name, 'Plan 2');
+  test('adds an expense successfully', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    service.setCategoryLimit('Groceries', 25);
+
+    service.addExpense(
+      amount: 2,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+
+    expect(service.currentPlan!.expenses.length, 1);
+    expect(service.currentPlan!.totalExpense, 2);
+    expect(service.currentPlan!.remaining, 33);
   });
 
-  test('rejects invalid income amounts', () {
-    final budgetService = Budgetservice();
-    
-    budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
+
+
+  test('rejected expense if there is no active plan exists', () {
+    final service = Budgetservice();
 
     expect(
-      () => budgetService.addIncome(-50.0, 'Allowance', DateTime(2024, 5, 2), 'Test Note'), 
-      throwsException
+      () => service.addExpense(
+        amount: 2,
+        date: DateTime.now(),
+        categoryName: 'Groceries',
+      ),
+      throwsException,
     );
   });
 
-  test('allows expense exactly on the plan start date', () {
-    final budgetService = Budgetservice();
-    
-    final food = budgetService.addCategory('Food', 100.0);
-    budgetService.createPlan('Plan 1', PlanPeriod.weekly, DateTime(2024, 5, 1));
 
-    budgetService.addExpense(20.0, DateTime(2024, 5, 1), food, 'Lunch');
 
-    expect(budgetService.currentPlan!.expenses.first.amount, 20.0);
-  });
+  test('rejected invalid expense amount', () {
+    final service = Budgetservice();
 
-  test('rejects expense outside the plan period', () {
-    final budgetService = Budgetservice();
-    
-    final food = budgetService.addCategory('Food', 100.0);
-    budgetService.createPlan('Plan 1', PlanPeriod.weekly, DateTime(2024, 5, 10));
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    service.setCategoryLimit('Groceries', 25);
 
     expect(
-      () => budgetService.addExpense(15.0, DateTime(2024, 5, 5), food, 'Snack'), 
-      throwsException
+      () => service.addExpense(
+        amount: -5,
+        date: DateTime.now(),
+        categoryName: 'Groceries',
+      ),
+      throwsException,
     );
   });
 
-  test('detects an overspent category', () {
-    final budgetService = Budgetservice();
-    
-    final food = budgetService.addCategory('Food', 100.0);
-    
-    budgetService.createPlan('Plan 1', PlanPeriod.monthly, DateTime(2024, 5, 1));
-    
-    budgetService.addExpense(50.0, DateTime(2024, 5, 2), food, 'Lunch');
-    
-    expect(budgetService.isCategoryOverSpent(food), false);
 
-    budgetService.addExpense(60.0, DateTime(2024, 5, 3), food, 'Dinner');
-    
-    expect(budgetService.isCategoryOverSpent(food), true);
+
+  test('rejected an invalid category', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    service.setCategoryLimit('Groceries', 25);
+
+    expect(
+      () => service.addExpense(
+        amount: 2,
+        date: DateTime.now(),
+        categoryName: 'random',
+      ),
+      throwsException,
+    );
   });
-  
-  test('rejects a duplicate category name', () {
-    final budgetService = Budgetservice();
-    
-    budgetService.addCategory('Food', 100.0);
-    
-    expect(() => budgetService.addCategory('food', 50.0), throwsException);
+
+
+
+  test('rejected negative category limits', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    expect(() => service.setCategoryLimit('Groceries', -25), throwsException);
+  });
+
+
+
+  test('calculates daily suggestion correctly', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    double suggestion = service.getDailySuggestion();
+    expect(suggestion, greaterThan(4));
+    expect(suggestion, lessThan(6));
+  });
+
+
+
+  test('detects spending pace (Slow down warning)', () {
+    final service = Budgetservice();
+
+    final startDate = DateTime.now().subtract(Duration(days: 3));
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: startDate,
+      income: 35,
+    );
+
+    service.addExpense(
+      amount: 20,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+
+    expect(service.getSpendingPaceMessage(), contains("Slow down!"));
+  });
+
+
+
+  test('detects spending pace (Healthy pace)', () {
+    final service = Budgetservice();
+
+    final startDate = DateTime.now().subtract(Duration(days: 3));
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: startDate,
+      income: 35,
+    );
+
+    service.addExpense(
+      amount: 10,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+
+    expect(service.getSpendingPaceMessage(), contains("Great Job!"));
+  });
+
+
+
+  test('find the most spent category', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    service.addExpense(
+      amount: 10,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+
+    service.addExpense(
+      amount: 30,
+      date: DateTime.now(),
+      categoryName: 'Utilities',
+    );
+
+    service.addExpense(
+      amount: 20,
+      date: DateTime.now(),
+      categoryName: 'Transportation',
+    );
+
+    expect(service.getMostSpentCategory(), contains("Utilities"));
+    expect(service.getMostSpentCategory(), contains("30.00"));
+  });
+
+
+
+  test('detects if a category is overspent', () {
+    final service = Budgetservice();
+
+    service.createPlan(
+      name: "Student",
+      period: PlanPeriod.weekly,
+      startDate: DateTime.now(),
+      income: 35,
+    );
+
+    service.setCategoryLimit("Groceries", 15);
+
+    service.addExpense(
+      amount: 10,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+    expect(service.isCategoryOverspent("Groceries"), false);
+
+    service.addExpense(
+      amount: 10,
+      date: DateTime.now(),
+      categoryName: 'Groceries',
+    );
+    expect(service.isCategoryOverspent("Groceries"), true);
   });
 }
