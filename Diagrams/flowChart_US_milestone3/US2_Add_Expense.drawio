@@ -1,0 +1,56 @@
+<mxfile host="65bd71144e">
+    <diagram name="Flow 2 - Add Expense" id="Wtjy--wHtmla3jTN5K6p">
+        <mxGraphModel dx="574" dy="318" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-1" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;strokeWidth=2;" value="Start (On Home)" vertex="1">
+                    <mxGeometry height="50" width="100" x="300" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=2;fontStyle=1;fontSize=14;" value="HomeScreen" vertex="1">
+                    <mxGeometry height="50" width="150" x="440" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=2;fontStyle=1;fontSize=14;" value="AddExpensePopup" vertex="1">
+                    <mxGeometry height="50" width="150" x="720" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-4" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontStyle=1;fontSize=14;" value="Is Input Valid?" vertex="1">
+                    <mxGeometry height="100" width="150" x="920" y="330" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;dashed=1;fontSize=12;" value="Show Error" vertex="1">
+                    <mxGeometry height="50" width="150" x="920" y="505" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=2;fontSize=12;" value="Add Expense &amp;amp; Close" vertex="1">
+                    <mxGeometry height="50" width="150" x="1120" y="355" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-7" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontStyle=1;fontSize=14;strokeWidth=2;" value="End (Expense Summary Screen Updates)" vertex="1">
+                    <mxGeometry height="65" width="140" x="1320" y="347.5" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-8" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-1" style="endArrow=classic;html=1;strokeWidth=2;" target="JFa3XqhJ0KJdHBMZXIO7-2">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-9" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-2" style="endArrow=classic;html=1;strokeWidth=2;fontSize=12;fontStyle=1;" target="JFa3XqhJ0KJdHBMZXIO7-3" value="Taps + Button">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-10" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-3" style="endArrow=classic;html=1;strokeWidth=2;" target="JFa3XqhJ0KJdHBMZXIO7-4">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-11" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-4" style="endArrow=classic;html=1;strokeWidth=2;fontSize=12;fontStyle=1;" target="JFa3XqhJ0KJdHBMZXIO7-5" value="No">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-12" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-5" style="endArrow=classic;html=1;strokeWidth=2;dashed=1;" target="JFa3XqhJ0KJdHBMZXIO7-3">
+                    <mxGeometry relative="1" x="-0.6" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="795" y="530"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-13" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-4" style="endArrow=classic;html=1;strokeWidth=2;fontSize=12;fontStyle=1;" target="JFa3XqhJ0KJdHBMZXIO7-6" value="Yes">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="JFa3XqhJ0KJdHBMZXIO7-14" edge="1" parent="1" source="JFa3XqhJ0KJdHBMZXIO7-6" style="endArrow=classic;html=1;strokeWidth=2;" target="JFa3XqhJ0KJdHBMZXIO7-7">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
