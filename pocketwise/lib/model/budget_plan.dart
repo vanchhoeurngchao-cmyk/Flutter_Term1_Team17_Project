@@ -1,32 +1,39 @@
 import './plan_period.dart';
 import './actual_expense.dart';
+import './category.dart';
 
 class BudgetPlan {
   final String id;
-  final String name;
   final PlanPeriod period;
-  final DateTime startDate;
-  final DateTime endDate;
-  final double income;
+  DateTime startDate;
+  double income;
 
   final List<ActualExpense> expenses = [];
 
-  final Map<String, double> categoryLimits = {};
+  final Map<String, CategoryLimit> categoryLimits = {};
 
   BudgetPlan({
     required this.id,
-    required this.name,
     required this.period,
     required this.startDate,
     required this.income,
-  }) : endDate = period.calculateEndDate(startDate);
+  });
+
+  DateTime get endDate => period.calculateEndDate(startDate);
 
   void addExpense(ActualExpense expense) {
     expenses.add(expense);
   }
 
-  void setCategoryLimit(String categoryName, double limit) {
-    categoryLimits[categoryName] = limit;
+  void setCategoryLimit(Category category, double limit) {
+    categoryLimits[category.name] = CategoryLimit(
+      category: category,
+      limit: limit,
+    );
+  }
+
+  void removeCategoryLimit(String categoryName) {
+    categoryLimits.remove(categoryName);
   }
 
   double get totalExpense =>
@@ -34,9 +41,9 @@ class BudgetPlan {
 
   double get remaining => income - totalExpense;
 
-  double getTotalSpentForCategory(String categoryname) {
+  double getTotalSpentForCategory(String categoryName) {
     return expenses
-        .where((e) => e.categoryName == categoryname)
+        .where((e) => e.category.name == categoryName)
         .fold(0.0, (sum, item) => sum + item.amount);
   }
 }

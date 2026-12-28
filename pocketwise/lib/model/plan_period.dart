@@ -4,9 +4,9 @@ enum PlanPeriod {
 
   DateTime calculateEndDate(DateTime startDate) {
     if (this == PlanPeriod.weekly) {
-      return startDate.add(const Duration(days: 7));
+      return startDate.add(const Duration(days: 6));
     } else {
-      return startDate.add(const Duration(days: 31));
+      return startDate.add(const Duration(days: 29));
     }
   }
 }
